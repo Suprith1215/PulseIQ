@@ -1,0 +1,64 @@
+---
+validate_inputs_and_calculate_advanced_health_metrics:
+  description: 'Validate and process the user''s health inputs including age ({age}),
+    height ({height}), weight ({weight}), sleep duration ({sleep_duration}), activity
+    level ({activity_level}), stress level ({stress_level}), heart rate ({heart_rate}),
+    and blood pressure ({blood_pressure}). Check for data completeness, reasonable
+    ranges, and potential inconsistencies. Calculate comprehensive derived metrics
+    including: 1) BMI with category classification, 2) Estimated daily calorie expenditure
+    range based on age, weight, activity level, 3) Sleep quality scoring (0-100 scale)
+    based on duration and age requirements, 4) Stress impact scoring (0-100 scale)
+    considering physiological and lifestyle factors. Provide detailed explanations
+    for all calculated metrics.'
+  expected_output: 'A comprehensive health data package containing: validated input
+    parameters with quality notes, calculated BMI with category classification, estimated
+    daily calorie expenditure range, sleep quality score (0-100) with explanation,
+    stress impact score (0-100) with rationale, and any data quality warnings or recommendations
+    for consideration in advanced analysis'
+  agent: advanced_health_data_validator_and_metrics_calculator
+advanced_health_intelligence_analysis_and_risk_assessment:
+  description: 'Perform comprehensive multi-dimensional health intelligence analysis
+    using validated health metrics and derived indicators. Execute: 1) Multi-factor
+    wellness scoring - calculate weighted Lifestyle Score (0-100), Cardiovascular
+    Indicator Score (0-100), Recovery Score (0-100), and Overall Wellness Score (0-100)
+    with detailed explanations, 2) Temporal reasoning - detect trends, improvements,
+    or declines if historical data patterns exist, identify anomalies, 3) Personalized
+    risk assessment - adapt risk evaluation based on age group ({age}), activity profile,
+    and individual risk factors, 4) Smart alerting - flag critical health indicators,
+    rapid deterioration patterns, or extremely unhealthy habits with calm guidance,
+    5) Explainable AI reasoning - provide transparent explanations for risk level
+    assignment, factor influence weights, and confidence level estimations for all
+    assessments.'
+  expected_output: 'Advanced health intelligence analysis containing: multi-factor
+    wellness scores (Lifestyle, Cardiovascular, Recovery, Overall) with explanations,
+    temporal trend insights when applicable, personalized risk assessment (Low/Moderate/High/Critical)
+    with age-appropriate considerations, smart alert flags with guidance when critical
+    indicators detected, explainable AI reasoning with confidence levels, and evidence-based
+    rationale for all scoring and risk determinations'
+  agent: ai_health_intelligence_and_risk_assessment_specialist
+  context:
+  - validate_inputs_and_calculate_advanced_health_metrics
+generate_advanced_health_intelligence_report:
+  description: 'Create a comprehensive next-generation health intelligence report
+    based on advanced health analysis. The enhanced report must include all required
+    sections in this exact order: 1) Health Summary - comprehensive overview of current
+    health status, 2) Risk Level Assessment - clear risk classification with detailed
+    rationale and confidence level, 3) Key Contributing Factors - primary health factors
+    with weighted influence analysis, 4) Derived Metrics - detailed presentation of
+    calculated BMI, calorie expenditure, sleep quality score, stress impact score,
+    5) Wellness Scores - multi-factor scoring (Lifestyle, Cardiovascular, Recovery,
+    Overall) with explanations, 6) Trend Insights - temporal analysis and pattern
+    detection when applicable, 7) Prioritized Actionable Recommendations - personalized,
+    measurable recommendations ranked by importance and impact, 8) Model Reasoning
+    - transparent AI decision-making process with confidence levels and factor weights,
+    9) Professional Disclaimer - comprehensive educational disclaimer emphasizing
+    this is not medical diagnosis and encouraging professional consultation for health
+    concerns.'
+  expected_output: 'A professional next-generation health intelligence report in markdown
+    format containing all 9 sections: Health Summary, Risk Level Assessment, Key Contributing
+    Factors, Derived Metrics, Wellness Scores, Trend Insights, Prioritized Actionable
+    Recommendations, Model Reasoning, and Professional Disclaimer, ensuring explainable
+    AI transparency, personalization, and adherence to professional safety constraints'
+  agent: advanced_health_intelligence_report_generator
+  context:
+  - advanced_health_intelligence_analysis_and_risk_assessment

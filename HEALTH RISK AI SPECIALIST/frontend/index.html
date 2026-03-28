@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Risk AI Pro</title>
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/simplex-noise/2.4.0/simplex-noise.min.js"></script>
+    <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+    <canvas id="wavy-canvas" class="wavy-canvas"></canvas>
+
+    <div class="background-elements">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+
+    <div class="container">
+<header class="app-header">
+            <h1 class="gradient-text">Health Risk AI <span class="badge">PRO</span></h1>
+            <p class="subtitle">Advanced Health Intelligence & Risk Prediction</p>
+        </header>
+
+        <!-- History Panel -->
+        <div id="history-panel" class="history-panel hidden" aria-label="Past health reports" role="region">
+            <div class="history-header">
+                <h3>📋 Report History</h3>
+                <button id="clear-history-btn" aria-label="Clear all history">🗑️ Clear All</button>
+            </div>
+            <div id="history-list"></div>
+        </div>
+
+        <main class="glass-panel main-content" data-tilt data-tilt-max="3" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.1" data-tilt-perspective="1000">
+            <div id="form-container">
+                <form id="health-form" class="health-form" role="form" aria-label="Health data entry form">
+                    <div class="form-grid">
+                        <div class="input-group full-width">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" placeholder="e.g. John Doe" required aria-required="true" aria-label="Full name">
+                        </div>
+
+                        <div class="input-group">
+                            <label for="sex">Sex</label>
+                            <select id="sex" name="sex" required aria-required="true" aria-label="Biological sex">
+                                <option value="" disabled selected>Select sex</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age" placeholder="e.g. 32" required min="1" max="120" aria-label="Age in years" aria-required="true">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="height">Height (cm)</label>
+                            <input type="number" id="height" name="height" placeholder="e.g. 175" required min="50" max="300" aria-label="Height in centimetres" aria-required="true">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="weight">Weight (kg)</label>
+                            <input type="number" id="weight" name="weight" placeholder="e.g. 70" required min="10" max="400" aria-label="Weight in kilograms" aria-required="true">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="sleep_duration">Sleep Duration (hrs)</label>
+                            <input type="number" id="sleep_duration" name="sleep_duration" placeholder="e.g. 7" required min="1" max="24" step="0.5" aria-label="Sleep duration in hours" aria-required="true">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="activity_level">Activity Level</label>
+                            <select id="activity_level" name="activity_level" required aria-label="Physical activity level" aria-required="true">
+                                <option value="" disabled selected>Select level</option>
+                                <option value="Sedentary">Sedentary (Little/No Exercise)</option>
+                                <option value="Light">Light (1-3 days/week)</option>
+                                <option value="Moderate">Moderate (3-5 days/week)</option>
+                                <option value="Active">Active (6-7 days/week)</option>
+                                <option value="Very Active">Very Active (2x per day)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="stress_level">Stress Level</label>
+                            <select id="stress_level" name="stress_level" required aria-label="Current stress level" aria-required="true">
+                                <option value="" disabled selected>Select level</option>
+                                <option value="Low">Low</option>
+                                <option value="Moderate">Moderate</option>
+                                <option value="High">High</option>
+                                <option value="Severe">Severe</option>
+                            </select>
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="heart_rate">Resting Heart Rate (bpm)</label>
+                            <input type="number" id="heart_rate" name="heart_rate" placeholder="e.g. 72" required min="30" max="200" aria-label="Resting heart rate in beats per minute" aria-required="true">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="blood_pressure">Blood Pressure (mmHg)</label>
+                            <input type="text" id="blood_pressure" name="blood_pressure" placeholder="e.g. 120/80" required pattern="\d{2,3}\/\d{2,3}" aria-label="Blood pressure in format systolic/diastolic" aria-required="true">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn" id="analyze-btn">
+                        <span class="btn-text">Generate Intelligence Report</span>
+                        <div class="btn-glow"></div>
+                    </button>
+                </form>
+            </div>
+
+            <div id="loading-container" class="hidden">
+                <div class="loader">
+                    <div class="spinner"></div>
+                    <div class="inner-spinner"></div>
+                </div>
+                <h3>AI Agents Processing Data...</h3>
+                <p id="loading-text">Validating health metrics</p>
+            </div>
+
+            <div id="result-container" class="hidden" role="region" aria-label="Health analysis results" aria-live="polite">
+                <div class="result-header">
+                    <h2>Intelligence Report Ready</h2>
+                    <span class="status-badge success">Completed</span>
+                </div>
+
+                <!-- Comparison Delta Banner -->
+                <div id="compare-banner" class="compare-banner hidden" role="status" aria-live="polite"></div>
+
+                <!-- Achievement Badges -->
+                <div id="badges-section" class="badges-section" aria-label="Health achievement badges"></div>
+                
+                <div id="pdf-wrapper">
+                    <!-- Dashboard View -->
+                    <div id="print-dashboard-view">
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <span class="metric-label">Overall Wellness</span>
+                                <span class="metric-value color-excellent" id="calc-wellness">--<span class="small-text">/100</span></span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-label">Risk Level</span>
+                                <span class="metric-value color-low" id="calc-risk">--</span>
+                            </div>
+                            <div class="metric-card">
+                                <span class="metric-label">Est. Calories</span>
+                                <span class="metric-value"><span id="calc-calories">--</span><span class="small-text"> kcal</span></span>
+                            </div>
+                        </div>
+                        
+                        <!-- Plotly Charts -->
+                        <div class="chart-container" id="plotly-charts-wrapper">
+                            <div id="wellness-gauge" style="width:50%;height:300px;display:inline-block;"></div>
+                            <div id="metrics-bar" style="width:50%;height:300px;display:inline-block;"></div>
+                        </div>
+                        
+                        <div class="report-content">
+                            <div class="report-section">
+                                <h3>Health Summary & Risk Analysis</h3>
+                                <p id="desc-summary">Generating dynamic summary...</p>
+                            </div>
+
+                            <div class="report-section split">
+                                <div class="text">
+                                    <h3>Recommended Diet</h3>
+                                    <p id="desc-diet">Generating dynamic diet...</p>
+                                </div>
+                                <div id="media-diet" class="media-container grid-2x2"></div>
+                            </div>
+
+                            <div class="report-section split reverse">
+                                <div class="text">
+                                    <h3>Exercise Routine</h3>
+                                    <p id="desc-exercise">Generating dynamic exercise...</p>
+                                </div>
+                                <div id="media-exercise" class="media-container exercise-grid"></div>
+                            </div>
+
+                            <div class="report-section">
+                                <h3>Actionable Insights</h3>
+                                <div class="insights-grid">
+                                    <div class="insight-box do-box">
+                                        <h4><span class="icon">✅</span> What To Do</h4>
+                                        <ul id="list-dos" class="insight-list"></ul>
+                                    </div>
+                                    <div class="insight-box dont-box">
+                                        <h4><span class="icon">❌</span> What NOT To Do</h4>
+                                        <ul id="list-donts" class="insight-list"></ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="report-section split">
+                                <div class="text">
+                                    <h3>Vitamins & Medicines</h3>
+                                    <p id="desc-medicine">Generating dynamic medicine...</p>
+                                </div>
+                                <div id="media-medicine" class="media-container flex-grid"></div>
+                            </div>
+                        </div>
+                    </div> <!-- End Dashboard View -->
+
+                    <!-- Formal Hospital Print View -->
+                    <div id="print-hospital-view" class="hidden single-page-pdf">
+                        <div class="sp-header">
+                            <h2>GLOBAL CARE AI MEDICAL CENTER</h2>
+                            <p>123 Innovation Drive, Tech City &bull; Ph: +1 (555) 019-8372</p>
+                        </div>
+                        <h3 class="sp-title">COMPREHENSIVE HEALTH RISK ANALYSIS & INTELLIGENCE REPORT</h3>
+                        
+                        <div class="sp-patient-info">
+                            <div><strong>Patient Name:</strong> <span id="pdf-name"></span></div>
+                            <div><strong>Gender:</strong> <span id="pdf-sex"></span></div>
+                            <div><strong>Patient ID:</strong> <span id="pdf-id"></span></div>
+                            <div><strong>Age:</strong> <span id="pdf-age"></span></div>
+                            <div><strong>Date of Report:</strong> <span id="pdf-date"></span></div>
+                        </div>
+
+                        <div class="sp-metrics">
+                            <div class="sp-metric">
+                                <span class="lbl">OVERALL WELLNESS</span>
+                                <span class="val"><span id="pdf-wellness"></span>/100</span>
+                            </div>
+                            <div class="sp-metric">
+                                <span class="lbl">RISK LEVEL</span>
+                                <span class="val" id="pdf-risk"></span>
+                            </div>
+                            <div class="sp-metric">
+                                <span class="lbl">EST. CALORIES</span>
+                                <span class="val"><span id="pdf-calories"></span> kcal</span>
+                            </div>
+                        </div>
+
+                        <div class="sp-row">
+                            <div class="sp-chart">
+                                <canvas id="pdfRiskChart"></canvas>
+                            </div>
+                            <div class="sp-summary">
+                                <h4>Health Summary & Risk Analysis</h4>
+                                <p id="pdf-summary"></p>
+                            </div>
+                        </div>
+
+                        <div class="sp-row sp-split">
+                            <div class="sp-box">
+                                <h4>Recommended Diet</h4>
+                                <p id="pdf-diet"></p>
+                                <div id="pdf-media-diet" class="pdf-media-gallery"></div>
+                            </div>
+                            <div class="sp-box">
+                                <h4>Exercise Routine</h4>
+                                <p id="pdf-exercise"></p>
+                                <div id="pdf-media-exercise" class="pdf-media-gallery"></div>
+                            </div>
+                        </div>
+
+                        <div class="sp-insights-section">
+                            <h4>Actionable Insights</h4>
+                            <div class="sp-row sp-split">
+                                <div class="sp-box do-list">
+                                    <h5>What To Do</h5>
+                                    <ul id="pdf-dos"></ul>
+                                </div>
+                                <div class="sp-box dont-list">
+                                    <h5>What NOT To Do</h5>
+                                    <ul id="pdf-donts"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sp-row sp-split" style="margin-top: auto;">
+                            <div class="sp-box">
+                                <h4>Vitamins & Medicines</h4>
+                                <p id="pdf-medicine"></p>
+                                <div id="pdf-media-medicine" class="pdf-media-gallery"></div>
+                            </div>
+                            <div class="sp-signature">
+                                <p><strong>Dr. Supreeth</strong></p>
+                                <p>MBBS, FRCS</p>
+                                <p>Chief Medical AI Officer</p>
+                            </div>
+                        </div>
+                    </div> <!-- End Hospital View -->
+                </div> <!-- End PDF Wrapper -->
+                
+                <div class="button-group">
+                    <button class="submit-btn secondary-btn" id="reset-btn">
+                        <span class="btn-text">New Analysis</span>
+                    </button>
+                    <button class="submit-btn primary-btn" id="download-pdf-btn">
+                        <span class="btn-text">Download Official Medical PDF</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js?v=3"></script>
+</body>
+</html>
